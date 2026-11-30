@@ -204,11 +204,11 @@ function normalizeType(type) {
 }
 
 function typeLabel(type) {
-  return normalizeType(type) === 'wiki' ? 'Wikipedia' : 'VSI';
+  return { wiki: 'Wikipedia', vsi: 'VSI', iot: 'In Our Time' }[normalizeType(type)];
 }
 
 function typeSlug(type) {
-  return normalizeType(type) === 'wiki' ? 'wikipedia' : 'vsi';
+  return normalizeType(type) === 'wiki' ? 'wikipedia' : normalizeType(type);
 }
 
 function getRequestedTypes() {
@@ -228,7 +228,7 @@ function sectionFilePath(sectionCode) {
 function mappingDirPath(type) {
   return path.join(
     ROOT,
-    normalizeType(type) === 'vsi' ? 'src/content/vsi-mappings' : 'src/content/wiki-mappings',
+    `src/content/${normalizeType(type)}-mappings`,
   );
 }
 
@@ -452,7 +452,7 @@ function buildValidationReport(sectionCodes = getAllSectionCodes(), types = ['vs
             if (invalidExamples.length < 20) {
               invalidExamples.push({
                 sectionCode: code,
-                itemId: mapping.vsiTitle ? `${mapping.vsiTitle}::${mapping.vsiAuthor}` : mapping.articleTitle,
+                itemId: mapping.vsiTitle ? `${mapping.vsiTitle}::${mapping.vsiAuthor}` : mapping.articleTitle ?? mapping.episodeTitle,
                 path: pathValue,
               });
             }
@@ -1815,9 +1815,10 @@ function runRepairQueueMode() {
 function runValidation() {
   console.log('=== Validating existing mappings ===\n');
   const sectionCodes = getAllSectionCodes();
-  const report = buildValidationReport(sectionCodes, ['vsi', 'wiki']);
+  const types = ['vsi', 'wiki', 'iot'];
+  const report = buildValidationReport(sectionCodes, types);
 
-  for (const type of ['vsi', 'wiki']) {
+  for (const type of types) {
     const typeReport = report.types[typeSlug(type)];
     if (!typeReport) continue;
     const totals = typeReport.totals;
@@ -1827,6 +1828,7 @@ function runValidation() {
     console.log(`  Total mappings: ${totals.totalMappings}`);
     console.log(`  Empty relevantPathsAI: ${totals.emptyRelevantPaths}`);
     console.log(`  Empty/short rationaleAI: ${totals.emptyOrShortRationale}`);
+    if (totals.invalidPaths || totals.mappingFiles !== sectionCodes.length) process.exitCode = 1;
     console.log(`  Invalid paths: ${totals.invalidPaths}`);
     for (const example of typeReport.invalidExamples.slice(0, 10)) {
       console.log(`    Invalid path: ${example.sectionCode}/${example.itemId} → "${example.path}"`);

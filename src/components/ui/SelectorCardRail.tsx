@@ -1,7 +1,7 @@
 import { h } from 'preact';
 import { CONTROL_SECTION_LABEL_CLASS } from './controlTheme';
 
-export interface SelectorCardRailOption<Value extends string = string> {
+export interface SelectorCardRailOption<Value extends string | number = string> {
   value: Value;
   label: string;
   eyebrow?: string;
@@ -10,7 +10,7 @@ export interface SelectorCardRailOption<Value extends string = string> {
   disabled?: boolean;
 }
 
-interface SelectorCardRailProps<Value extends string = string> {
+interface SelectorCardRailProps<Value extends string | number = string> {
   ariaLabel: string;
   value: Value;
   options: SelectorCardRailOption<Value>[];
@@ -21,7 +21,7 @@ interface SelectorCardRailProps<Value extends string = string> {
   columns?: 1 | 2 | 3 | 4;
 }
 
-export default function SelectorCardRail<Value extends string = string>({
+export default function SelectorCardRail<Value extends string | number = string>({
   ariaLabel,
   value,
   options,

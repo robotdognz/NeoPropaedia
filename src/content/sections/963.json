@@ -284,25 +284,26 @@
               "level": "i",
               "levelType": "lowercase",
               "text": "Great Britain and Ireland (1815-50)",
-              "children": []
-            },
-            {
-              "level": "i",
-              "levelType": "roman",
-              "text": "Economic depression and social unrest following the Napoleonic Wars: repression by the government",
-              "children": []
-            },
-            {
-              "level": "ii",
-              "levelType": "roman",
-              "text": "Political and social reform measures (1822-48); e.g., penal reforms, Catholic Emancipation (1829), Peel's new police force (1829), First Reform Bill (1832), abolition of slavery in British colonies (1833), new Poor Law (1834), repeal of the Corn Laws ( 1846), Navigation Acts, the Chartist movement, the growth of trade unionism and the Factory Act (1847), Public Health Act (1848)",
-              "children": []
-            },
-            {
-              "level": "iii",
-              "levelType": "roman",
-              "text": "Developments in Ireland: the Great Famine of the 1840s, Roman Catholic unrest, O'Connell and the Young Ireland movement",
-              "children": []
+              "children": [
+                {
+                  "level": "i",
+                  "levelType": "roman",
+                  "text": "Economic depression and social unrest following the Napoleonic Wars: repression by the government",
+                  "children": []
+                },
+                {
+                  "level": "ii",
+                  "levelType": "roman",
+                  "text": "Political and social reform measures (1822-48); e.g., penal reforms, Catholic Emancipation (1829), Peel's new police force (1829), First Reform Bill (1832), abolition of slavery in British colonies (1833), new Poor Law (1834), repeal of the Corn Laws ( 1846), Navigation Acts, the Chartist movement, the growth of trade unionism and the Factory Act (1847), Public Health Act (1848)",
+                  "children": []
+                },
+                {
+                  "level": "iii",
+                  "levelType": "roman",
+                  "text": "Developments in Ireland: the Great Famine of the 1840s, Roman Catholic unrest, O'Connell and the Young Ireland movement",
+                  "children": []
+                }
+              ]
             },
             {
               "level": "j",
@@ -914,25 +915,26 @@
               "level": "i",
               "levelType": "lowercase",
               "text": "Scandinavia from 1850 to 1920",
-              "children": []
-            },
-            {
-              "level": "i",
-              "levelType": "roman",
-              "text": "Denmark: the Schleswig-Holstein question, defeat by Prussia and Austria (1864) and loss of the duchies, social and economic change under the Conservative regime",
-              "children": []
-            },
-            {
-              "level": "ii",
-              "levelType": "roman",
-              "text": "Sweden-Norway: parliamentary reforms in Sweden under Charles XV (1859-72), foreign policy, attitudes in Sweden and in Norway toward the Swedish-Norwegian union",
-              "children": []
-            },
-            {
-              "level": "iii",
-              "levelType": "roman",
-              "text": "Finland and Iceland: the language problem and political reforms in Finland, its relations with Russia, Iceland's demands for self-government",
-              "children": []
+              "children": [
+                {
+                  "level": "i",
+                  "levelType": "roman",
+                  "text": "Denmark: the Schleswig-Holstein question, defeat by Prussia and Austria (1864) and loss of the duchies, social and economic change under the Conservative regime",
+                  "children": []
+                },
+                {
+                  "level": "ii",
+                  "levelType": "roman",
+                  "text": "Sweden-Norway: parliamentary reforms in Sweden under Charles XV (1859-72), foreign policy, attitudes in Sweden and in Norway toward the Swedish-Norwegian union",
+                  "children": []
+                },
+                {
+                  "level": "iii",
+                  "levelType": "roman",
+                  "text": "Finland and Iceland: the language problem and political reforms in Finland, its relations with Russia, Iceland's demands for self-government",
+                  "children": []
+                }
+              ]
             },
             {
               "level": "j",

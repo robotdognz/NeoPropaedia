@@ -5,7 +5,6 @@ import {
   getProgressSummary,
   importProgress,
   recordExportTime,
-  type ProgressBackup as ProgressBackupData,
 } from '../../utils/progressBackup';
 
 export default function ProgressBackup() {
@@ -37,7 +36,7 @@ export default function ProgressBackup() {
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const backup = JSON.parse(reader.result as string) as ProgressBackupData;
+        const backup: unknown = JSON.parse(reader.result as string);
         const result = importProgress(backup);
         if (result.errors.length > 0) {
           setMessage({ type: 'error', text: result.errors.join(' ') });

@@ -87,6 +87,12 @@
           "levelType": "numeric",
           "text": "Fatigue",
           "children": []
+        },
+        {
+          "level": "5",
+          "levelType": "numeric",
+          "text": "Transient states caused by altered body chemistry [see also 321.C.4.C]",
+          "children": []
         }
       ]
     }

@@ -414,13 +414,19 @@
           "levelType": "numeric",
           "text": "Islamic philosophy [see 828.B.4.]",
           "children": []
+        },
+        {
+          "level": "7",
+          "levelType": "numeric",
+          "text": "Christian philosophy [see 827.E.7.]",
+          "children": []
         }
       ]
     }
   ],
   "crossReferences": [
     {
-      "fromPath": "A.3.i.ii",
+      "fromPath": "A.3.a.ii",
       "targetSection": "10/42",
       "targetPath": ""
     },

@@ -53,7 +53,7 @@ async function buildRecommendations(): Promise<IotScopedRecommendations> {
     getCollection('iot-mappings'),
   ]);
 
-  const catalogLookup = new Map((iotCatalog as any).episodes.map((episode: any) => [episode.pid, episode]));
+  const catalogLookup = new Map(iotCatalog.episodes.map((episode) => [episode.pid, episode]));
   const sectionToPart = new Map(outline.flatSections.map((section) => [section.sectionCode, section.partNumber]));
   const sectionToDivision = new Map(outline.flatSections.map((section) => [section.sectionCode, section.divisionId]));
   const divisionSectionCount = new Map(outline.flatDivisions.map((division) => [division.divisionId, division.sections.length]));

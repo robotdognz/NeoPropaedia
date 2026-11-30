@@ -619,20 +619,6 @@ export default function CircleNavigator({
 
   useEffect(() => {
     void ensureCoverageSourceLoaded(readingPref);
-
-    const preload = () => {
-      READING_TYPE_ORDER.forEach((type) => {
-        if (type !== readingPref) {
-          void ensureCoverageSourceLoaded(type);
-        }
-      });
-    };
-
-    if (typeof requestIdleCallback === 'function') {
-      requestIdleCallback(preload);
-    } else {
-      window.setTimeout(preload, 1000);
-    }
   }, [baseUrl, readingPref]);
 
   useEffect(() => {
@@ -1121,7 +1107,7 @@ export default function CircleNavigator({
     if (event.cancelable) event.preventDefault();
   };
 
-  const handleBackgroundPointerDown = (event: h.JSX.TargetedPointerEvent<SVGSVGElement>) => {
+  const handleBackgroundPointerDown = (event: h.JSX.TargetedPointerEvent<SVGPathElement>) => {
     if (dragStateRef.current || !svgRef.current) return;
 
     const point = svgPoint(svgRef.current, event.clientX, event.clientY);
@@ -1146,6 +1132,7 @@ export default function CircleNavigator({
       moved: false,
       readyForCenter: false,
       rotateOnly: true,
+      draggingFromCenter: false,
     };
 
     svgRef.current.setPointerCapture(event.pointerId);
@@ -1222,7 +1209,7 @@ export default function CircleNavigator({
     setRotationDegreesState(currentRotation);
 
     // Update activePartNumber to whichever segment the pointer is nearest
-    if (!dragState.rotateOnly && nextRadius <= LABEL_RADIUS) {
+    if (!dragState.rotateOnly && nextRadius <= INTERACTIVE_RADIUS) {
       const pointerAngle = nextAngle;
       let bestPart = dragState.activePartNumber;
       let bestDist = Infinity;

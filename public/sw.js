@@ -1,4 +1,4 @@
-const CACHE_NAME = 'propaedia-v14';
+const CACHE_NAME = 'propaedia-v15';
 const BASE = '/NeoPropaedia/';
 const OFFLINE_DOWNLOAD_HEADER = 'x-propaedia-offline-download';
 const FULL_SITE_CACHE_PREFIX = 'propaedia-full-site-';
@@ -45,12 +45,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((names) =>
       Promise.all(
         names
-          .filter(
-            (name) =>
-              name !== CACHE_NAME
-              && name !== OFFLINE_META_CACHE_NAME
-              && !name.startsWith(FULL_SITE_CACHE_PREFIX),
-          )
+          .filter((name) => /^propaedia-v\d+$/.test(name) && name !== CACHE_NAME)
           .map((name) => caches.delete(name))
       )
     ).then(() => self.clients.claim())
@@ -132,7 +127,10 @@ async function updateDebugState(clientId, request, source, startedAt) {
 
 async function matchOfflineRequest(cache, request, ignoreSearch) {
   if (!ignoreSearch) {
-    return cache.match(request);
+    // Fingerprinted Astro assets are identical for all same-origin module requests.
+    const url = new URL(request.url);
+    const immutableAsset = url.origin === self.location.origin && url.pathname.startsWith(BASE + '_astro/');
+    return cache.match(request, { ignoreVary: immutableAsset });
   }
 
   const requestUrl = new URL(request.url);
@@ -231,7 +229,7 @@ async function fetchAndUpdateCoreCache(request) {
     }
   }
 
-  if (response.ok && request.headers.get(OFFLINE_DOWNLOAD_HEADER) !== '1') {
+  if (response.ok) {
     const clone = response.clone();
     caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
   }
@@ -245,7 +243,10 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  if (!event.request.url.includes(BASE)) return;
+  // Snapshot downloads own their retries and must never receive a stale fallback.
+  if (event.request.headers.get(OFFLINE_DOWNLOAD_HEADER) === '1') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) return;
 
   event.respondWith(
     (async () => {
@@ -253,13 +254,12 @@ self.addEventListener('fetch', (event) => {
       const debugClientId = event.resultingClientId || event.clientId || null;
       const ignoreSearch = event.request.mode === 'navigate';
       const isNavigationRequest = event.request.mode === 'navigate';
-      const isOfflineDownloadRequest = event.request.headers.get(OFFLINE_DOWNLOAD_HEADER) === '1';
       const coreMatches = await matchCoreCache(event.request, ignoreSearch);
-      const cacheDelay = !isOfflineDownloadRequest && !isNavigationRequest && coreMatches.coreMatch
+      const cacheDelay = !isNavigationRequest && coreMatches.coreMatch
         ? cacheFallbackDelay(event.request)
         : null;
 
-      if (!isOfflineDownloadRequest && self.navigator.onLine === false) {
+      if (self.navigator.onLine === false) {
         const activeOfflineMatch = await matchActiveOfflineCache(event.request, ignoreSearch);
         if (activeOfflineMatch) {
           event.waitUntil(updateDebugState(debugClientId, event.request, 'full-site cache', startedAt));
@@ -305,12 +305,10 @@ self.addEventListener('fetch', (event) => {
         event.waitUntil(updateDebugState(debugClientId, event.request, 'network', startedAt));
         return response;
       } catch {
-        if (!isOfflineDownloadRequest) {
-          const activeOfflineMatch = await matchActiveOfflineCache(event.request, ignoreSearch);
-          if (activeOfflineMatch) {
-            event.waitUntil(updateDebugState(debugClientId, event.request, 'full-site cache (fallback)', startedAt));
-            return activeOfflineMatch;
-          }
+        const activeOfflineMatch = await matchActiveOfflineCache(event.request, ignoreSearch);
+        if (activeOfflineMatch) {
+          event.waitUntil(updateDebugState(debugClientId, event.request, 'full-site cache (fallback)', startedAt));
+          return activeOfflineMatch;
         }
 
         if (coreMatches.coreMatch) {

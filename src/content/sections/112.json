@@ -251,7 +251,7 @@
         {
           "level": "9",
           "levelType": "numeric",
-          "text": "Measurement and characterization of radioactivity [see 1.4., below]",
+          "text": "Measurement and characterization of radioactivity [see I.4., below]",
           "children": []
         }
       ]
@@ -694,6 +694,12 @@
               "level": "c",
               "levelType": "lowercase",
               "text": "Major types of radiation detectors: scintillation counters, ionization detectors, spark chambers, cloud chambers, bubble chambers [see 723.F.7.]",
+              "children": []
+            },
+            {
+              "level": "d",
+              "levelType": "lowercase",
+              "text": "Applications of radiation detectors in science, technology, and industry [see 723.G.8.]",
               "children": []
             }
           ]

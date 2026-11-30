@@ -1,4 +1,4 @@
-import { Fragment } from 'preact';
+import { Fragment, type JSX } from 'preact';
 import {
   divisionUrl,
   normalizeOutlinePath,
@@ -12,6 +12,7 @@ export interface InlineReferenceTextProps {
   className?: string;
   currentHref?: string;
   sectionCode?: string;
+  outlinePath?: string;
 }
 
 const PART_WORD_TO_NUMBER: Record<string, number> = {
@@ -82,7 +83,7 @@ const INNER_REF_PATTERN = new RegExp(
 // Pattern for intra-section path-only references like "C.", "B.1.a.", "E.1.c.", "5."
 // Matches paths starting with a capital letter or a numeric level
 const INTRA_SECTION_PATH_PATTERN = new RegExp(
-  String.raw`(?<intraPath>(?:[A-Z]|\d+)(?:\.${SECTION_PATH_SEGMENT})*\.?)`,
+  String.raw`(?<![\w.-])(?<intraPath>(?:[A-Z]|\d+)(?:\.${SECTION_PATH_SEGMENT})*\.?)(?![\w-])`,
   'g'
 );
 
@@ -120,7 +121,7 @@ interface MatchInfo {
   href: string;
 }
 
-function collectMatches(text: string, baseUrl: string, currentHref?: string, sectionCode?: string): MatchInfo[] {
+function collectMatches(text: string, baseUrl: string, currentHref?: string, sectionCode?: string, outlinePath?: string): MatchInfo[] {
   const matches: MatchInfo[] = [];
 
   // 1. Find Part/Division references anywhere in text
@@ -136,16 +137,16 @@ function collectMatches(text: string, baseUrl: string, currentHref?: string, sec
     const content = bracketMatch.groups?.bracketContent ?? bracketMatch.groups?.parenContent ?? '';
     const contentStart = bracketMatch.index! + bracketMatch[0].indexOf(content);
     const hasAboveBelow = /\b(?:above|below)\b/i.test(content);
-    let lastSectionCode: string | null = null;
+    const references: { index: number; code: string; path: string }[] = [];
 
     for (const innerMatch of content.matchAll(INNER_REF_PATTERN)) {
       const code = (innerMatch.groups?.sectionCode ?? '').replace(/\s+/g, '');
       if (!VALID_SECTION_CODES.has(code)) continue;
-      lastSectionCode = code;
 
       const path = innerMatch.groups?.sectionPath
         ? normalizeOutlinePath(innerMatch.groups.sectionPath)
         : '';
+      references.push({ index: innerMatch.index!, code, path });
       const href = sectionReferenceUrl(code, path, baseUrl);
       if (href === currentHref) continue;
 
@@ -156,42 +157,25 @@ function collectMatches(text: string, baseUrl: string, currentHref?: string, sec
     // 3. Bare path references that inherit the section code from a preceding reference
     // e.g., [see 222.B. and C.] - "C." inherits section code 222
     // Also handles intra-section refs like [see C., below] when sectionCode prop is set
-    const implicitCode = lastSectionCode || (hasAboveBelow ? sectionCode : null);
-    if (implicitCode) {
-      // Match bare paths not already covered by INNER_REF_PATTERN
-      for (const pathMatch of content.matchAll(INTRA_SECTION_PATH_PATTERN)) {
-        const intraPath = pathMatch.groups?.intraPath ?? '';
-        // Must look like a path: "C.", "B.1.a.", "5.", or a single capital letter
-        const isLetterPath = /^[A-Z]\./.test(intraPath) || /^[A-Z]$/.test(intraPath);
-        const isNumericPath = /^\d+\.?$/.test(intraPath);
-        if (!isLetterPath && !isNumericPath) continue;
-        // Skip regular words like "Babylonian"
-        if (/^[A-Z][a-z]/.test(intraPath)) continue;
-        // For bare numbers, only match in intra-section context (with above/below)
-        if (isNumericPath && !hasAboveBelow) continue;
+    for (const match of content.matchAll(INTRA_SECTION_PATH_PATTERN)) {
+      const index = match.index!;
+      const absolute = contentStart + index;
+      if (matches.some(m => absolute >= m.index && absolute < m.index + m.length)) continue;
+      if (!/(?:^|[,;]|\b(?:and|or|see|also))\s*$/i.test(content.slice(0, index))) continue;
 
-        const normalizedPath = normalizeOutlinePath(intraPath);
-        if (!normalizedPath) continue;
-
-        const absIndex = contentStart + pathMatch.index!;
-
-        // Skip if this position is already covered by a section code match
-        const alreadyCovered = matches.some(m => absIndex >= m.index && absIndex < m.index + m.length);
-        if (alreadyCovered) continue;
-
-        const href = sectionReferenceUrl(implicitCode, normalizedPath, baseUrl);
-        if (href === currentHref) continue;
-
-        // For intra-section refs, extend match to include trailing ", below" or ", above"
-        let matchLength = intraPath.length;
-        if (implicitCode === sectionCode) {
-          const after = content.slice(pathMatch.index! + intraPath.length);
-          const trailingMatch = after.match(/^,?\s*(?:above|below)/);
-          if (trailingMatch) matchLength += trailingMatch[0].length;
-        }
-
-        matches.push({ index: absIndex, length: matchLength, href });
+      const preceding = references.filter(ref => ref.index < index).sort((a, b) => b.index - a.index)[0];
+      const code = preceding?.code ?? (hasAboveBelow ? sectionCode : undefined);
+      if (!code) continue;
+      let path = normalizeOutlinePath(match[0]);
+      if (/^\d/.test(path)) {
+        const context = preceding?.path || outlinePath || '';
+        const major = context.match(/^[A-Z]+(?=\.|$)/)?.[0];
+        if (!major || (!path.includes('.') && !match[0].endsWith('.'))) continue;
+        path = major + '.' + path;
       }
+      references.push({ index, code, path });
+      const href = sectionReferenceUrl(code, path, baseUrl);
+      if (href !== currentHref) matches.push({ index: absolute, length: match[0].length, href });
     }
   }
 
@@ -215,8 +199,9 @@ export default function InlineReferenceText({
   className,
   currentHref,
   sectionCode,
+  outlinePath,
 }: InlineReferenceTextProps) {
-  const matches = collectMatches(text, baseUrl, currentHref, sectionCode);
+  const matches = collectMatches(text, baseUrl, currentHref, sectionCode, outlinePath);
 
   if (matches.length === 0) {
     return <span class={className}>{text}</span>;

@@ -41,7 +41,7 @@
         {
           "level": "6",
           "levelType": "numeric",
-          "text": "Enterprising functions of government [see 355.D., 424.D., 522.D., 533.G.4., 534.B.4.C. and 6.b., 561, 724.A.2.a, and 732.1.]",
+          "text": "Enterprising functions of government [see 355.D., 424.D., 522.D., 533.G.4., 534.B.4.C. and 6.b., 561, 724.A.2.a, and 732.I.]",
           "children": []
         }
       ]
@@ -61,6 +61,12 @@
           "level": "1",
           "levelType": "numeric",
           "text": "Peaceful changes: by electoral process (plebiscite), by constitutional mandate",
+          "children": []
+        },
+        {
+          "level": "2",
+          "levelType": "numeric",
+          "text": "Violent changes: revolution, civil war, conquest by a foreign power",
           "children": []
         }
       ]

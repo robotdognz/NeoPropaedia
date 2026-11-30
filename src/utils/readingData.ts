@@ -22,6 +22,11 @@ export interface ReadingSectionSummary {
   divisionTitle?: string;
 }
 
+export function summarizeReadingSection(section: ReadingSectionSummary): ReadingSectionSummary {
+  const { sectionCode, sectionCodeDisplay, title, partNumber, partTitle, divisionId, divisionTitle } = section;
+  return { sectionCode, sectionCodeDisplay, title, partNumber, partTitle, divisionId, divisionTitle };
+}
+
 export interface VsiCatalogTitle {
   id: string;
   title: string;
@@ -230,20 +235,6 @@ function macropaediaSort(a: MacropaediaAggregateEntry, b: MacropaediaAggregateEn
   return collator.compare(a.title, b.title);
 }
 
-export function formatEditionLabel(edition?: number): string | null {
-  if (!edition) return null;
-
-  const mod100 = edition % 100;
-  if (mod100 >= 11 && mod100 <= 13) {
-    return `${edition}th ed.`;
-  }
-
-  const mod10 = edition % 10;
-  if (mod10 === 1) return `${edition}st ed.`;
-  if (mod10 === 2) return `${edition}nd ed.`;
-  if (mod10 === 3) return `${edition}rd ed.`;
-  return `${edition}th ed.`;
-}
 
 export function buildVsiAggregateEntries(
   sections: OutlineBearingSection[],
@@ -295,7 +286,7 @@ export function buildVsiAggregateEntries(
       if (existing) {
         if (!existing.sectionCodes.has(section.sectionCode)) {
           existing.sectionCodes.add(section.sectionCode);
-          existing.entry.sections.push(section);
+          existing.entry.sections.push(summarizeReadingSection(section));
           existing.entry.sectionCount = existing.entry.sections.length;
         }
         progressSubsectionKeys.forEach((key) => existing.progressSubsectionKeys.add(key));
@@ -326,7 +317,7 @@ export function buildVsiAggregateEntries(
           wordCount: catalogEntry.wordCount,
           checklistKey: vsiChecklistKey(catalogEntry.title, catalogEntry.author, catalogEntry.printIsbn, catalogEntry.id),
           sectionCount: 1,
-          sections: [section],
+          sections: [summarizeReadingSection(section)],
           progressSubsectionKeys,
           mappedPathCount: mappedPathCoverage.matchedPathKeys.length,
           mappedPathSectionCount: mappedPathCoverage.matchedPathKeys.length > 0 ? 1 : 0,
@@ -404,7 +395,7 @@ export function buildMacropaediaAggregateEntries(
       if (existing) {
         if (!existing.sectionCodes.has(section.sectionCode)) {
           existing.sectionCodes.add(section.sectionCode);
-          existing.entry.sections.push(section);
+          existing.entry.sections.push(summarizeReadingSection(section));
           existing.entry.sectionCount = existing.entry.sections.length;
         }
         continue;
@@ -416,7 +407,7 @@ export function buildMacropaediaAggregateEntries(
           title,
           checklistKey: macropaediaChecklistKey(title),
           sectionCount: 1,
-          sections: [section],
+          sections: [summarizeReadingSection(section)],
         },
       });
     }
@@ -653,7 +644,7 @@ function buildCoverageSnapshot<TEntry extends {
     let bestNewSections: ReadingSectionSummary[] = [];
 
     for (const entry of remainingEntries) {
-      if (path.some((step) => step.checklistKey === entry.checklistKey)) continue;
+      if (path.some((step) => step.entry.checklistKey === entry.checklistKey)) continue;
 
       const newSections = entry.sections.filter((section) => !coveredSectionCodes.has(section.sectionCode));
       if (newSections.length === 0) continue;

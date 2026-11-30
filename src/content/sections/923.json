@@ -392,11 +392,18 @@
             {
               "level": "c",
               "levelType": "lowercase",
-              "text": "Hungary: the early kings, expansion into Transylvania and Dalmatia, the nobility, Golden Bull (1222), Mongol invasion (1241), extinction of the Arpad dynasty in 1301 The decline of medieval European political institutions, economy, and culture and the incipient transition to the modern age (c. 1300-c. 1500)",
+              "text": "Hungary: the early kings, expansion into Transylvania and Dalmatia, the nobility, Golden Bull (1222), Mongol invasion (1241), extinction of the Arpad dynasty in 1301",
               "children": []
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "level": "B",
+      "levelType": "major",
+      "text": "The decline of medieval European political institutions, economy, and culture and the incipient transition to the modern age (c. 1300-c. 1500)",
+      "children": [
         {
           "level": "1",
           "levelType": "numeric",
@@ -793,6 +800,12 @@
                   "level": "i",
                   "levelType": "lowercase",
                   "text": "The Mongol invasions (1241-42) and reestablishment of the Kingdom of Poland (1253-1382): Wladyslaw I and the struggle with the Teutonic Order; Casimir III and Louis I of Hungary; social classes, the church, and policies toward the Jews",
+                  "children": []
+                },
+                {
+                  "level": "ii",
+                  "levelType": "roman",
+                  "text": "The Jagiellon dynasty (1382-1492): the union of Poland and Lithuania (1385-86), extension of the empire, growth of parliamentarianism dominated by the nobility",
                   "children": []
                 }
               ]

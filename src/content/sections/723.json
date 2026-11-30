@@ -228,7 +228,7 @@
         {
           "level": "6",
           "levelType": "numeric",
-          "text": "Seismographs [see also 213.B.6.]",
+          "text": "Seismographs [see also 213.B.4.]",
           "children": []
         },
         {
@@ -310,6 +310,12 @@
           "levelType": "numeric",
           "text": "Control systems",
           "children": []
+        },
+        {
+          "level": "3",
+          "levelType": "numeric",
+          "text": "Telemetry systems: remote monitoring and control",
+          "children": []
         }
       ]
     }
@@ -328,7 +334,7 @@
     {
       "fromPath": "F.6",
       "targetSection": "213",
-      "targetPath": "B.6"
+      "targetPath": "B.4"
     },
     {
       "fromPath": "G.4",

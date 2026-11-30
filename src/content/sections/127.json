@@ -591,6 +591,12 @@
           "levelType": "numeric",
           "text": "Electrodynamics in four-dimensional notation",
           "children": []
+        },
+        {
+          "level": "2",
+          "levelType": "numeric",
+          "text": "Applications of relativistic principles in the treatment of electromagnetic and nuclear force fields of relativistic particles",
+          "children": []
         }
       ]
     }
@@ -612,7 +618,7 @@
       "targetPath": "D"
     },
     {
-      "fromPath": "C.5.v.vi",
+      "fromPath": "C.5.c.vi",
       "targetSection": "212",
       "targetPath": "B"
     },

@@ -1,6 +1,6 @@
 import { h } from 'preact';
 import { useReadingSpeedState } from '../../hooks/useReadingSpeedState';
-import { formatEditionLabel } from '../../utils/readingData';
+import { formatEditionLabel } from '../../utils/vsiMetadata';
 import { slugify } from '../../utils/helpers';
 import { linkifyRationaleReferences } from '../../utils/rationaleLinks';
 import { formatEstimatedReadingTime } from '../../utils/readingSpeed';

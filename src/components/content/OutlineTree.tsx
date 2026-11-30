@@ -244,7 +244,7 @@ function OutlineNode({
 
           {/* Text */}
           <span class={`${isMajor ? 'font-semibold text-gray-900' : 'text-gray-700'} min-w-0 text-sm leading-snug`}>
-            <InlineReferenceText text={item.text} baseUrl={baseUrl} currentHref={currentHref} sectionCode={sectionCode} />
+            <InlineReferenceText text={item.text} outlinePath={outlinePath} baseUrl={baseUrl} currentHref={currentHref} sectionCode={sectionCode} />
           </span>
         </div>
 

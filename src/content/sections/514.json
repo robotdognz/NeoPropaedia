@@ -898,6 +898,12 @@
               "levelType": "lowercase",
               "text": "Special international or universal languages, including Esperanto and Interlingua; Basic English",
               "children": []
+            },
+            {
+              "level": "b",
+              "levelType": "lowercase",
+              "text": "Machine languages: e.g., Fortran, Algol [see 735.D.3.]",
+              "children": []
             }
           ]
         }

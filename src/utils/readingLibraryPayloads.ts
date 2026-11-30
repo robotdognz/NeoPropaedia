@@ -10,6 +10,7 @@ import {
   buildSectionOutlinePathIndex,
 } from './outlineCoverage';
 import {
+  summarizeReadingSection,
   buildIotAggregateEntries,
   buildMacropaediaAggregateEntries,
   buildVsiAggregateEntries,
@@ -93,15 +94,7 @@ async function loadSharedLibraryContext(): Promise<SharedLibraryContext> {
       const sectionLookup = new Map<string, ReadingSectionSummary>(
         sectionsWithMeta.map((section) => [
           section.sectionCode,
-          {
-            sectionCode: section.sectionCode,
-            sectionCodeDisplay: section.sectionCodeDisplay,
-            title: section.title,
-            partNumber: section.partNumber,
-            partTitle: section.partTitle,
-            divisionId: section.divisionId,
-            divisionTitle: section.divisionTitle,
-          },
+          summarizeReadingSection(section),
         ]),
       );
 
@@ -206,7 +199,7 @@ async function buildIotLibraryPayload(): Promise<IotLibraryPayload> {
     getCollection('iot-mappings'),
   ]);
 
-  const catalogLookup = new Map((iotCatalog as any).episodes.map((episode: any) => [episode.pid, episode]));
+  const catalogLookup = new Map(iotCatalog.episodes.map((episode) => [episode.pid, episode]));
   const episodeCoverage = new Map<string, {
     sectionCodes: Set<string>;
     progressSubsectionKeys: Set<string>;
@@ -306,27 +299,15 @@ async function buildMacropaediaLibraryPayload(): Promise<MacropaediaLibraryPaylo
   };
 }
 
-export async function loadLibraryPayload<T extends RemoteLibraryType>(
-  type: T,
-): Promise<LibraryPayloadMap[T]> {
-  const cached = payloadPromises[type] as Promise<LibraryPayloadMap[T]> | undefined;
-  if (cached) return cached;
-
-  const nextPromise = (async () => {
-    switch (type) {
-      case 'vsi':
-        return buildVsiLibraryPayload();
-      case 'wikipedia':
-        return buildWikipediaLibraryPayload();
-      case 'iot':
-        return buildIotLibraryPayload();
-      case 'macropaedia':
-        return buildMacropaediaLibraryPayload();
-      default:
-        throw new Error(`Unsupported library type: ${type satisfies never}`);
-    }
-  })();
-
-  payloadPromises[type] = nextPromise as Promise<LibraryPayloadMap[T]>;
-  return nextPromise as Promise<LibraryPayloadMap[T]>;
+export function loadLibraryPayload(type: RemoteLibraryType) {
+  switch (type) {
+    case 'vsi':
+      return payloadPromises.vsi ??= buildVsiLibraryPayload();
+    case 'iot':
+      return payloadPromises.iot ??= buildIotLibraryPayload();
+    case 'wikipedia':
+      return payloadPromises.wikipedia ??= buildWikipediaLibraryPayload();
+    case 'macropaedia':
+      return payloadPromises.macropaedia ??= buildMacropaediaLibraryPayload();
+  }
 }

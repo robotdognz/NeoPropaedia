@@ -43,7 +43,7 @@ import {
   formatEstimatedReadingTime,
 } from '../../utils/readingSpeed';
 import { filterWikipediaLevel } from '../../utils/wikipediaLevel';
-import { formatEditionLabel } from '../../utils/readingData';
+import { formatEditionLabel } from '../../utils/vsiMetadata';
 import ReadingSpreadPath from './ReadingSpreadPath';
 import CoverageRings from '../ui/CoverageRings';
 import PartCoverageRing from '../ui/PartCoverageRing';
@@ -271,18 +271,6 @@ export default function HomepageCoverageExplorer({
       setSpreadPathOpen(window.localStorage.getItem(SPREAD_PATH_STORAGE_KEY) === '1');
     } catch {
       // Ignore storage failures and keep the UI interactive.
-    }
-
-    // Preload other reading types in the background so switching is instant
-    const preload = () => {
-      READING_TYPE_ORDER.forEach((type) => {
-        if (type !== preferred) void ensureSourceLoaded(type);
-      });
-    };
-    if (typeof requestIdleCallback === 'function') {
-      requestIdleCallback(preload);
-    } else {
-      setTimeout(preload, 1000);
     }
 
     const unsubType = subscribeReadingPreference((type) => {

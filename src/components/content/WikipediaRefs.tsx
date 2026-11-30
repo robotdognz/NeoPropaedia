@@ -31,6 +31,7 @@ export interface WikipediaArticleRef extends SearchableWikiArticle {
   rationale?: string;
   matchPercent?: number;
   extract?: string;
+  wordCount?: number;
 }
 
 export interface WikipediaRefsProps {

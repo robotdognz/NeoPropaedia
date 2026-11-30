@@ -201,8 +201,3 @@ export function formatVsiWordCount(wordCount?: number): string | undefined {
   if (!wordCount || wordCount <= 0) return undefined;
   return `Approx. ${wordCountFormatter.format(wordCount)} words`;
 }
-
-export function formatVsiPageCount(pageCount?: number): string | undefined {
-  if (!pageCount || pageCount <= 0) return undefined;
-  return `${wordCountFormatter.format(pageCount)} pages`;
-}

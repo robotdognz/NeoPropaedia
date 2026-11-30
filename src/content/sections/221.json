@@ -140,7 +140,7 @@
                 {
                   "level": "iii",
                   "levelType": "roman",
-                  "text": "The effects of the ionosphere on radio waves [see also 735.1.5.]",
+                  "text": "The effects of the ionosphere on radio waves [see also 735.I.5.]",
                   "children": []
                 }
               ]
@@ -265,6 +265,12 @@
           "levelType": "numeric",
           "text": "The mean meridional circulations of the atmosphere",
           "children": []
+        },
+        {
+          "level": "8",
+          "levelType": "numeric",
+          "text": "The driving mechanism of the atmosphere: the energy balance and the transport of heat and momentum",
+          "children": []
         }
       ]
     }
@@ -276,22 +282,22 @@
       "targetPath": ""
     },
     {
-      "fromPath": "A.1.i",
+      "fromPath": "A.1.a.i",
       "targetSection": "222",
       "targetPath": ""
     },
     {
-      "fromPath": "A.3.i.ii",
+      "fromPath": "A.3.b.ii",
       "targetSection": "212",
       "targetPath": ""
     },
     {
-      "fromPath": "A.3.i.iii",
+      "fromPath": "A.3.b.iii",
       "targetSection": "735",
       "targetPath": ""
     },
     {
-      "fromPath": "A.3.i.iii",
+      "fromPath": "A.3.c.iii",
       "targetSection": "133",
       "targetPath": ""
     },

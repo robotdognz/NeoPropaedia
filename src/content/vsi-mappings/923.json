@@ -28,14 +28,14 @@
       "vsiTitle": "The Renaissance",
       "vsiAuthor": "Jerry Brotton",
       "relevantPathsAI": [
-        "1",
-        "1.a",
-        "1.a.i",
-        "1.a.ii",
-        "5",
-        "5.c"
+        "B.1",
+        "B.1.a",
+        "B.1.a.i",
+        "B.1.a.ii",
+        "B.5",
+        "B.5.c"
       ],
-      "rationaleAI": "The Renaissance aligns with the early Italian Renaissance (1.a), Humanism (1.a.i), new artistic concepts (1.a.ii), and Italian city-states (5.b, 5.c)."
+      "rationaleAI": "The Renaissance aligns with the early Italian Renaissance (B.1.a), Humanism (B.1.a.i), new artistic concepts (B.1.a.ii), and Italian city-states (B.5.b, B.5.c)."
     },
     {
       "vsiTitle": "The Holy Roman Empire",
@@ -45,9 +45,9 @@
         "A.2",
         "A.2.a",
         "A.2.b",
-        "4.a"
+        "B.4.a"
       ],
-      "rationaleAI": "The Empire as protector of the papacy connects to A.1.g.i. Imperial governance relates to the Hohenstaufen dynasty (A.2.b), the Investiture Controversy (A.2.a), and later medieval Germany (4.a)."
+      "rationaleAI": "The Empire as protector of the papacy connects to A.1.g.i. Imperial governance relates to the Hohenstaufen dynasty (A.2.b), the Investiture Controversy (A.2.a), and later medieval Germany (B.4.a)."
     },
     {
       "vsiTitle": "Medieval Britain",
@@ -57,9 +57,9 @@
         "A.5.a",
         "A.5.b",
         "A.5.c",
-        "7.a"
+        "B.7.a"
       ],
-      "rationaleAI": "Directly covers England from the Norman Conquest to Edward I (A.5), including the Anglo-Norman monarchy (A.5.a), Plantagenets (A.5.b), Scotland/Wales/Ireland (A.5.c), and later medieval England (7.a)."
+      "rationaleAI": "Directly covers England from the Norman Conquest to Edward I (A.5), including the Anglo-Norman monarchy (A.5.a), Plantagenets (A.5.b), Scotland/Wales/Ireland (A.5.c), and later medieval England (B.7.a)."
     },
     {
       "vsiTitle": "The Norman Conquest",
@@ -86,18 +86,18 @@
       "relevantPathsAI": [
         "A.1.d",
         "A.1.e.ii",
-        "3"
+        "B.3"
       ],
-      "rationaleAI": "Institutional Christianity relates to the church in medieval society (A.1.d), Thomas Aquinas and Scholasticism (A.1.e.ii), and the Avignon papacy and Great Schism (3)."
+      "rationaleAI": "Institutional Christianity relates to the church in medieval society (A.1.d), Thomas Aquinas and Scholasticism (A.1.e.ii), and the Avignon papacy and Great Schism (B.3)."
     },
     {
       "vsiTitle": "Machiavelli",
       "vsiAuthor": "Quentin Skinner",
       "relevantPathsAI": [
-        "1.a",
-        "5.c.i"
+        "B.1.a",
+        "B.5.c.i"
       ],
-      "rationaleAI": "Machiavelli as Renaissance political theorist connects to the early Italian Renaissance (1.a) and Florentine republicanism (5.c.i)."
+      "rationaleAI": "Machiavelli as Renaissance political theorist connects to the early Italian Renaissance (B.1.a) and Florentine republicanism (B.5.c.i)."
     },
     {
       "vsiTitle": "Medieval Literature",
@@ -112,27 +112,27 @@
       "vsiAuthor": "David Wallace",
       "relevantPathsAI": [
         "A.1.e.iii",
-        "7.a.i"
+        "B.7.a.i"
       ],
-      "rationaleAI": "Chaucer's Canterbury Tales connects to vernacular literature (A.1.e.iii) and England under Edward III and Richard II (7.a.i)."
+      "rationaleAI": "Chaucer's Canterbury Tales connects to vernacular literature (A.1.e.iii) and England under Edward III and Richard II (B.7.a.i)."
     },
     {
       "vsiTitle": "Dante",
       "vsiAuthor": "Peter Hainsworth, David Robey",
       "relevantPathsAI": [
         "A.1.e.iii",
-        "5.a"
+        "B.5.a"
       ],
-      "rationaleAI": "Dante's works connect to medieval literature (A.1.e.iii) and Italian developments 1300-1400 (5.a)."
+      "rationaleAI": "Dante's works connect to medieval literature (A.1.e.iii) and Italian developments 1300-1400 (B.5.a)."
     },
     {
       "vsiTitle": "Medieval Philosophy",
       "vsiAuthor": "John Marenbon",
       "relevantPathsAI": [
         "A.1.e.ii",
-        "1.c"
+        "B.1.c"
       ],
-      "rationaleAI": "Boethius, Abelard, and Ockham address Scholasticism (A.1.e.ii) and late medieval intellectual developments (1.c)."
+      "rationaleAI": "Boethius, Abelard, and Ockham address Scholasticism (A.1.e.ii) and late medieval intellectual developments (B.1.c)."
     },
     {
       "vsiTitle": "Thomas Aquinas",
@@ -156,18 +156,18 @@
       "relevantPathsAI": [
         "A.1.a",
         "A.1.g.ii",
-        "2.a"
+        "B.2.a"
       ],
-      "rationaleAI": "Aristocracy connects to the feudal nobility (A.1.a), kingship (A.1.g.ii), and declining feudal nobility (2.a)."
+      "rationaleAI": "Aristocracy connects to the feudal nobility (A.1.a), kingship (A.1.g.ii), and declining feudal nobility (B.2.a)."
     },
     {
       "vsiTitle": "Scotland",
       "vsiAuthor": "Rab Houston",
       "relevantPathsAI": [
         "A.5.c.i",
-        "7.b"
+        "B.7.b"
       ],
-      "rationaleAI": "Scottish independence connects to A.5.c.i. The Reformation relates to later Scottish developments (7.b)."
+      "rationaleAI": "Scottish independence connects to A.5.c.i. The Reformation relates to later Scottish developments (B.7.b)."
     },
     {
       "vsiTitle": "Judaism",
@@ -189,27 +189,27 @@
       "vsiTitle": "Plague",
       "vsiAuthor": "Paul Slack",
       "relevantPathsAI": [
-        "2.b"
+        "B.2.b"
       ],
-      "rationaleAI": "The Black Death directly addresses plague effects (2.b)."
+      "rationaleAI": "The Black Death directly addresses plague effects (B.2.b)."
     },
     {
       "vsiTitle": "Exploration",
       "vsiAuthor": "Stewart A. Weaver",
       "relevantPathsAI": [
-        "8.c.ii",
-        "8.d"
+        "B.8.c.ii",
+        "B.8.d"
       ],
-      "rationaleAI": "Age of Discovery connects to Spanish explorations (8.c.ii) and Portuguese empire (8.d)."
+      "rationaleAI": "Age of Discovery connects to Spanish explorations (B.8.c.ii) and Portuguese empire (B.8.d)."
     },
     {
       "vsiTitle": "The Habsburg Empire",
       "vsiAuthor": "Martyn Rady",
       "relevantPathsAI": [
         "A.2.b.i",
-        "4.a"
+        "B.4.a"
       ],
-      "rationaleAI": "Habsburg consolidation connects to Rudolf of Habsburg (A.2.b.i) and later medieval Habsburgs (4.a)."
+      "rationaleAI": "Habsburg consolidation connects to Rudolf of Habsburg (A.2.b.i) and later medieval Habsburgs (B.4.a)."
     },
     {
       "vsiTitle": "Monasticism",
@@ -223,25 +223,25 @@
       "vsiTitle": "Witchcraft",
       "vsiAuthor": "Malcolm Gaskill",
       "relevantPathsAI": [
-        "1.c"
+        "B.1.c"
       ],
-      "rationaleAI": "Late medieval witchcraft beliefs connect to intellectual developments including witchcraft (1.c)."
+      "rationaleAI": "Late medieval witchcraft beliefs connect to intellectual developments including witchcraft (B.1.c)."
     },
     {
       "vsiTitle": "The Conquistadors",
       "vsiAuthor": "Matthew Restall, Felipe Fernández-Armesto",
       "relevantPathsAI": [
-        "8.c.ii"
+        "B.8.c.ii"
       ],
-      "rationaleAI": "Spanish conquest connects to explorations in the early Age of Discovery (8.c.ii)."
+      "rationaleAI": "Spanish conquest connects to explorations in the early Age of Discovery (B.8.c.ii)."
     },
     {
       "vsiTitle": "The Reformation",
       "vsiAuthor": "Peter Marshall",
       "relevantPathsAI": [
-        "3"
+        "B.3"
       ],
-      "rationaleAI": "Reformation roots in late medieval church reform connect to the church in the later Middle Ages (3)."
+      "rationaleAI": "Reformation roots in late medieval church reform connect to the church in the later Middle Ages (B.3)."
     },
     {
       "vsiTitle": "Dynasty",

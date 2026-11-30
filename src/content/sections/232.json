@@ -585,6 +585,12 @@
           "levelType": "numeric",
           "text": "The concept of dynamic equilibrium",
           "children": []
+        },
+        {
+          "level": "5",
+          "levelType": "numeric",
+          "text": "The concept of entropy [see also 124. A.]",
+          "children": []
         }
       ]
     }
@@ -646,7 +652,7 @@
       "targetPath": "B.4"
     },
     {
-      "fromPath": "C.4.i.iv",
+      "fromPath": "C.4.a.iv",
       "targetSection": "231",
       "targetPath": "E"
     },

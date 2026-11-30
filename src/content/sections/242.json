@@ -351,6 +351,12 @@
       "levelType": "major",
       "text": "The paleogeographical interpretation of the geologic record",
       "children": []
+    },
+    {
+      "level": "F",
+      "levelType": "major",
+      "text": "The reconstruction of the geologic history of the Earth based on the global correlation of the accumulated evidence from the rock record [see 241 and 243]",
+      "children": []
     }
   ],
   "crossReferences": [
@@ -360,7 +366,7 @@
       "targetPath": "B.2"
     },
     {
-      "fromPath": "B.2.i",
+      "fromPath": "B.2.a.i",
       "targetSection": "312",
       "targetPath": "A"
     },

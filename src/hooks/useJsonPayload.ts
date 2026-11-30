@@ -1,23 +1,22 @@
 import { useEffect, useState } from 'preact/hooks';
 
+import { cachedJsonPayload, loadJsonPayload } from '../utils/jsonPayload';
+
 interface JsonPayloadState<T> {
   data: T | null;
   error: boolean;
 }
 
-const jsonPayloadCache = new Map<string, unknown>();
-const jsonPayloadRequests = new Map<string, Promise<unknown>>();
-
 export function useJsonPayload<T>(url: string): JsonPayloadState<T> {
   const [state, setState] = useState<JsonPayloadState<T>>({
-    data: (jsonPayloadCache.get(url) as T | undefined) ?? null,
+    data: cachedJsonPayload<T>(url) ?? null,
     error: false,
   });
 
   useEffect(() => {
     let active = true;
 
-    const cached = jsonPayloadCache.get(url) as T | undefined;
+    const cached = cachedJsonPayload<T>(url);
     if (cached) {
       setState({
         data: cached,
@@ -28,30 +27,7 @@ export function useJsonPayload<T>(url: string): JsonPayloadState<T> {
       };
     }
 
-    let request = jsonPayloadRequests.get(url) as Promise<T> | undefined;
-    if (!request) {
-      request = fetch(url, {
-        cache: 'default',
-      })
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error(`Failed to load ${url}`);
-          }
-          return response.json() as Promise<T>;
-        })
-        .then((data) => {
-          jsonPayloadCache.set(url, data);
-          jsonPayloadRequests.delete(url);
-          return data;
-        })
-        .catch((error) => {
-          jsonPayloadRequests.delete(url);
-          throw error;
-        });
-      jsonPayloadRequests.set(url, request);
-    }
-
-    request
+    loadJsonPayload<T>(url)
       .then((data) => {
         if (!active) return;
         setState({

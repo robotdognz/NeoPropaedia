@@ -2,6 +2,7 @@
  * Export and import all user progress and preferences.
  */
 
+import { MIN_READING_SPEED_WPM, MAX_READING_SPEED_WPM } from './readingSpeed';
 import { READING_TYPE_ORDER } from './readingPreference';
 
 const BASE_KEYS = [
@@ -46,26 +47,85 @@ export function exportProgress(): ProgressBackup {
   };
 }
 
-export function importProgress(backup: ProgressBackup): { imported: number; errors: string[] } {
-  const errors: string[] = [];
-  let imported = 0;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
 
-  if (!backup || backup.version !== 1 || !backup.data) {
+function validSetting(key: string, value: string): boolean {
+  switch (key.split(':')[0]) {
+    case 'propaedia-reading-checklist-v1':
+    case 'propaedia-reading-shelf-v1': {
+      try {
+        const entries: unknown = JSON.parse(value);
+        return isRecord(entries) && Object.entries(entries).every(([id, flag]) =>
+          id.length > 0 && typeof flag === 'boolean');
+      } catch {
+        return false;
+      }
+    }
+    case 'propaedia-reading-preference':
+      return READING_TYPE_ORDER.some((type) => type === value);
+    case 'propaedia-reading-speed-wpm': {
+      const speed = Number(value);
+      return Number.isInteger(speed) && speed >= MIN_READING_SPEED_WPM && speed <= MAX_READING_SPEED_WPM;
+    }
+    case 'propaedia-hide-checked-readings':
+      return value === 'true' || value === 'false';
+    case 'propaedia-coverage-layer':
+      return ['part', 'division', 'section', 'subsection'].includes(value);
+    case 'propaedia-reading-pool-scope':
+      return value === 'all' || value === 'shelved';
+    case 'propaedia-reading-library-scope':
+      return value === 'library' || value === 'shelf';
+    case 'propaedia-wiki-level':
+      return ['1', '2', '3'].includes(value);
+    default:
+      return false;
+  }
+}
+
+export function importProgress(backup: unknown): { imported: number; errors: string[] } {
+  if (!isRecord(backup) || backup.version !== 1 || !isRecord(backup.data)) {
     return { imported: 0, errors: ['Invalid backup file format.'] };
   }
 
+  const updates = new Map<string, string>();
+  const errors: string[] = [];
   for (const key of KEYS) {
     const value = backup.data[key];
-    if (value === null || value === undefined) continue;
-    try {
-      localStorage.setItem(key, value);
-      imported++;
-    } catch (err) {
-      errors.push(`Failed to restore ${key}`);
+    // Version 1 exports use null for preferences that were never set.
+    if (value === undefined || value === null) continue;
+    if (typeof value !== 'string' || !validSetting(key, value)) {
+      errors.push(`Invalid backup value for ${key}.`);
+    } else {
+      updates.set(key, value);
     }
   }
+  if (errors.length) return { imported: 0, errors };
 
-  return { imported, errors };
+  const applied: Array<[string, string | null]> = [];
+  let currentKey = '';
+  try {
+    for (const [key, value] of updates) {
+      currentKey = key;
+      const previous = localStorage.getItem(key);
+      if (previous === value) continue;
+      localStorage.setItem(key, value);
+      applied.push([key, previous]);
+    }
+  } catch {
+    errors.push(`Could not restore ${currentKey}.`);
+    for (const [key, previous] of applied.reverse()) {
+      try {
+        if (previous === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, previous);
+      } catch {
+        errors.push(`Could not recover the previous value of ${key}.`);
+      }
+    }
+    return { imported: 0, errors };
+  }
+  return { imported: updates.size, errors: [] };
 }
 
 export function downloadProgressFile(): void {

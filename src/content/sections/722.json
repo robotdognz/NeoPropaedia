@@ -254,6 +254,12 @@
           "levelType": "numeric",
           "text": "Electrical methods: electron-beam machining, electrical-discharge machining, electrochemical machining, ion beam machining, laser machining, plasma arc machining",
           "children": []
+        },
+        {
+          "level": "2",
+          "levelType": "numeric",
+          "text": "Other methods: ultrasonic machining, chemical machining, photochemical machining, water-jet machining",
+          "children": []
         }
       ]
     }

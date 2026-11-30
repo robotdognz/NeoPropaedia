@@ -115,35 +115,49 @@ async function writeActiveOfflineVersion(baseUrl: string, version: string | null
   );
 }
 
-async function resolveActiveOfflineVersion(baseUrl: string, manifest?: OfflineManifest): Promise<string | null> {
-  const names = await caches.keys();
-  const fullSiteCacheNames = names.filter((name) => name.startsWith(FULL_SITE_CACHE_PREFIX));
+async function resolveActiveOfflineVersion(baseUrl: string, manifest: OfflineManifest): Promise<string | null> {
   const version = await readActiveOfflineVersion(baseUrl);
+  if (version && version !== manifest.version && await caches.has(currentCacheName(version))) return version;
 
-  if (version && fullSiteCacheNames.includes(currentCacheName(version))) {
-    return version;
-  }
-
-  let fallbackVersion: string | null = null;
-  if (fullSiteCacheNames.length === 1) {
-    const singleVersion = fullSiteCacheNames[0].slice(FULL_SITE_CACHE_PREFIX.length);
-    if (!manifest || singleVersion !== manifest.version) {
-      fallbackVersion = singleVersion;
-    } else {
-      const progress = await readCacheProgress(manifest);
-      if (progress.count >= manifest.totalFiles) {
-        fallbackVersion = singleVersion;
+  const name = currentCacheName(manifest.version);
+  if (await caches.has(name)) {
+    const progress = await readCacheProgress(manifest);
+    if (progress.count === manifest.totalFiles) {
+      const cache = await caches.open(name);
+      if (await verifyOfflineLibrary(cache, baseUrl, manifest)) {
+        if (version !== manifest.version) await writeActiveOfflineVersion(baseUrl, manifest.version);
+        return manifest.version;
       }
     }
   }
+  if (version) await writeActiveOfflineVersion(baseUrl, null);
+  return null;
+}
 
-  if (fallbackVersion) {
-    await writeActiveOfflineVersion(baseUrl, fallbackVersion);
-    return fallbackVersion;
+async function verifyOfflineLibrary(cache: Cache, baseUrl: string, manifest: OfflineManifest): Promise<boolean> {
+  const libraryUrl = joinBaseUrl(baseUrl, 'library/');
+  const page = await cache.match(libraryUrl);
+  const assets = manifest.urls.filter((entry) => isReusableOfflineAsset(entry.url));
+  const html = page?.ok ? await page.text() : '';
+  const invalid: string[] = [];
+  if (!assets.some(({ url }) => url.includes('/LibraryWorkspaceLoader.') && html.includes(url))) {
+    invalid.push(libraryUrl);
   }
 
-  await writeActiveOfflineVersion(baseUrl, null);
-  return null;
+  for (const { url } of assets) {
+    const response = await cache.match(url, { ignoreVary: true });
+    if (!response?.ok || response.headers.get('content-type')?.includes('text/html')) invalid.push(url);
+  }
+  for (const type of ['vsi', 'iot', 'wikipedia', 'macropaedia']) {
+    const url = joinBaseUrl(baseUrl, `library-data/${type}.json`);
+    const response = await cache.match(url);
+    const catalog = response?.ok ? await response.json().catch(() => null) : null;
+    if (!Array.isArray(catalog?.entries) || !catalog.entries.length) invalid.push(url);
+  }
+
+  // A resumed download must fetch bad entries again, even if their URLs were present.
+  for (const url of invalid) await cache.delete(url, { ignoreVary: true });
+  return invalid.length === 0;
 }
 
 async function readCacheProgress(manifest: OfflineManifest): Promise<{ count: number; bytes: number }> {
@@ -295,25 +309,12 @@ export default function OfflineSiteCachePanel({ baseUrl }: OfflineSiteCachePanel
 
       async function processEntry(entry: OfflineManifestEntry) {
         const cacheKey = entry.url;
-        const cachedResponse = isReusableOfflineAsset(cacheKey)
-          ? await caches.match(cacheKey, { ignoreSearch: false })
-          : null;
-
-        if (cachedResponse) {
-          await cache.put(cacheKey, cachedResponse.clone());
-        } else {
-          const response = await fetch(cacheKey, {
-            headers: {
-              [OFFLINE_DOWNLOAD_HEADER]: '1',
-            },
-          });
-
-          if (!response.ok) {
-            throw new Error(`Failed to cache ${entry.url}`);
-          }
-
-          await cache.put(cacheKey, response.clone());
-        }
+        const response = await fetch(cacheKey, {
+          headers: { [OFFLINE_DOWNLOAD_HEADER]: '1' },
+          cache: isReusableOfflineAsset(cacheKey) ? 'default' : 'no-cache',
+        });
+        if (!response.ok) throw new Error(`Failed to cache ${entry.url}`);
+        await cache.put(cacheKey, response);
 
         nextCount += 1;
         nextBytes += entry.bytes;
@@ -351,6 +352,10 @@ export default function OfflineSiteCachePanel({ baseUrl }: OfflineSiteCachePanel
         setErrorMessage(`Cached ${nextCount}/${manifest.totalFiles} files. ${failures.length} files failed; press the button again to resume.`);
         setStatus('error');
       } else {
+        if (!await verifyOfflineLibrary(cache, baseUrl, manifest)) {
+          await refreshProgress(manifest, null);
+          throw new Error('Some Library files could not be verified. Resume the download to fetch them again.');
+        }
         await writeActiveOfflineVersion(baseUrl, manifest.version);
         await cleanupOfflineCaches([currentCacheName(manifest.version)]);
         setActiveVersion(manifest.version);

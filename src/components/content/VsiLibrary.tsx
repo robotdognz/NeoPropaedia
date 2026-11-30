@@ -3,10 +3,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useReadingSpeedState } from '../../hooks/useReadingSpeedState';
 import { writeChecklistState } from '../../utils/readingChecklist';
 import { writeShelfState } from '../../utils/readingShelf';
-import {
-  formatEditionLabel,
-  type VsiAggregateEntry,
-} from '../../utils/readingData';
+import type { VsiAggregateEntry } from '../../utils/readingData';
 import {
   formatEstimatedReadingTime,
 } from '../../utils/readingSpeed';
@@ -14,7 +11,7 @@ import {
   summarizeTimedEntries,
   summarizeTimedEntryLines,
 } from '../../utils/readingTimeSummary';
-import { formatVsiPageCount } from '../../utils/vsiCatalog';
+import { formatEditionLabel, formatVsiPageCount } from '../../utils/vsiMetadata';
 import { slugify } from '../../utils/helpers';
 import { useReadingChecklistState } from '../../hooks/useReadingChecklistState';
 import { useReadingShelfState } from '../../hooks/useReadingShelfState';

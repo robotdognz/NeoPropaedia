@@ -300,13 +300,19 @@
           "levelType": "numeric",
           "text": "The relevance of scientific knowledge to other spheres of human experience and concern: the social significance of science and of scientific attitudes, limitations on the scientific endeavour",
           "children": []
+        },
+        {
+          "level": "7",
+          "levelType": "numeric",
+          "text": "The relation between science and the humanities: questions of differences between scientific and humanistic methodologies [see 10/42. B.3.]",
+          "children": []
         }
       ]
     }
   ],
   "crossReferences": [
     {
-      "fromPath": "A.4.i",
+      "fromPath": "A.4.b.i",
       "targetSection": "10/42",
       "targetPath": "A.3"
     },

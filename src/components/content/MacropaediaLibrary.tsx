@@ -2,7 +2,7 @@ import { h } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { writeChecklistState } from '../../utils/readingChecklist';
 import { writeShelfState } from '../../utils/readingShelf';
-import { type MacropaediaAggregateEntry } from '../../utils/readingData';
+import type { MacropaediaAggregateEntry } from '../../utils/readingData';
 import { slugify } from '../../utils/helpers';
 import { useReadingChecklistState } from '../../hooks/useReadingChecklistState';
 import { useReadingShelfState } from '../../hooks/useReadingShelfState';

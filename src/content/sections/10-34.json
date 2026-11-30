@@ -38,6 +38,199 @@
               "children": []
             }
           ]
+        },
+        {
+          "level": "2",
+          "levelType": "numeric",
+          "text": "Developments in the biological sciences in the 17th, 18th, and 19th centuries",
+          "children": [
+            {
+              "level": "a",
+              "levelType": "lowercase",
+              "text": "Biology in the 17th and 18th centuries",
+              "children": [
+                {
+                  "level": "i",
+                  "levelType": "roman",
+                  "text": "The discovery of the circulation of blood",
+                  "children": []
+                },
+                {
+                  "level": "ii",
+                  "levelType": "roman",
+                  "text": "The establishment of scientific societies",
+                  "children": []
+                },
+                {
+                  "level": "iii",
+                  "levelType": "roman",
+                  "text": "The development of the microscope: the classical microscopists",
+                  "children": []
+                },
+                {
+                  "level": "iv",
+                  "levelType": "roman",
+                  "text": "The rise of modern taxonomy: the systematic classification of plants and animals",
+                  "children": []
+                },
+                {
+                  "level": "v",
+                  "levelType": "roman",
+                  "text": "The emergence of comparative biological studies",
+                  "children": []
+                },
+                {
+                  "level": "vi",
+                  "levelType": "roman",
+                  "text": "Experimental approaches to the origin of life: the theory of spontaneous generation",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "level": "b",
+              "levelType": "lowercase",
+              "text": "Biology in the 19th century",
+              "children": [
+                {
+                  "level": "i",
+                  "levelType": "roman",
+                  "text": "The effect of geographical explorations on the development of the biological sciences",
+                  "children": []
+                },
+                {
+                  "level": "ii",
+                  "levelType": "roman",
+                  "text": "The development of cell theory: the establishment of cellular biology",
+                  "children": []
+                },
+                {
+                  "level": "iii",
+                  "levelType": "roman",
+                  "text": "The theory of evolution: the impact of the concept of natural selection",
+                  "children": []
+                },
+                {
+                  "level": "iv",
+                  "levelType": "roman",
+                  "text": "The rise of embryology: discoveries concerning reproduction and development of organisms",
+                  "children": []
+                },
+                {
+                  "level": "v",
+                  "levelType": "roman",
+                  "text": "The emergence of genetics: the study of heredity and its mechanisms",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": "3",
+          "levelType": "numeric",
+          "text": "Biology in the 20th century",
+          "children": [
+            {
+              "level": "a",
+              "levelType": "lowercase",
+              "text": "The establishment of molecular biology",
+              "children": [
+                {
+                  "level": "i",
+                  "levelType": "roman",
+                  "text": "The one-gene, one-enzyme theory and its effects",
+                  "children": []
+                },
+                {
+                  "level": "ii",
+                  "levelType": "roman",
+                  "text": "The discovery of the genetic significance of DNA and RNA: deciphering the genetic code",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "level": "b",
+              "levelType": "lowercase",
+              "text": "The emergence of intradisciplinary specialties; e.g., cell physiology, cytochemistry, ecology, population biology",
+              "children": []
+            },
+            {
+              "level": "c",
+              "levelType": "lowercase",
+              "text": "The application to biology of the concepts and techniques of other sciences: the development of biochemistry and biophysics, the importance of biological discoveries to medicine and agriculture",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "B",
+      "levelType": "major",
+      "text": "The nature, scope, and methodology of the biological sciences [see also Part Three]",
+      "children": [
+        {
+          "level": "1",
+          "levelType": "numeric",
+          "text": "Molecular biology: biochemistry, biophysics, genetics",
+          "children": []
+        },
+        {
+          "level": "2",
+          "levelType": "numeric",
+          "text": "Cell biology: cancer research, microbiology, radiation biology, tissue culture, transplantation biology",
+          "children": []
+        },
+        {
+          "level": "3",
+          "levelType": "numeric",
+          "text": "Organismic biology: botany, ecology, embryology, ethology, eugenics, genetics, gnotobiology, morphology, paleontology, physiology, zoology",
+          "children": []
+        },
+        {
+          "level": "4",
+          "levelType": "numeric",
+          "text": "Population biology: biogeography, comparative psychology, ecology, population genetics",
+          "children": []
+        },
+        {
+          "level": "5",
+          "levelType": "numeric",
+          "text": "Taxonomy and methods of classification",
+          "children": []
+        }
+      ]
+    },
+    {
+      "level": "C",
+      "levelType": "major",
+      "text": "Philosophy of biology",
+      "children": [
+        {
+          "level": "1",
+          "levelType": "numeric",
+          "text": "The range of topics in biophilosophy; e.g., old questions investigated anew in the light of biological advances and new standards of philosophical rigour",
+          "children": []
+        },
+        {
+          "level": "2",
+          "levelType": "numeric",
+          "text": "Issues concerning the nature of biological systems",
+          "children": []
+        },
+        {
+          "level": "3",
+          "levelType": "numeric",
+          "text": "Issues concerning evolution",
+          "children": []
+        },
+        {
+          "level": "4",
+          "levelType": "numeric",
+          "text": "Issues with ethical implications",
+          "children": []
         }
       ]
     }

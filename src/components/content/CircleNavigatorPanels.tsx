@@ -1,4 +1,4 @@
-import { h } from 'preact';
+import { h, type ComponentChildren } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useReadingShelfState } from '../../hooks/useReadingShelfState';
 import { useReadingSpeedState } from '../../hooks/useReadingSpeedState';
@@ -19,9 +19,7 @@ import {
   type ReadingType,
 } from '../../utils/readingPreference';
 import { divisionUrl, sectionUrl, slugify } from '../../utils/helpers';
-import {
-  type ReadingSectionSummary,
-} from '../../utils/readingData';
+import type { ReadingSectionSummary } from '../../utils/readingData';
 import { formatIotEpisodeMeta } from '../../utils/iotMetadata';
 import type { HomepageCoverageSource } from '../../utils/homepageCoverageTypes';
 import {
@@ -76,6 +74,8 @@ interface TopPartCircleNavigatorPanelProps {
 }
 
 type AnchoredEntryBase = {
+  durationSeconds?: number;
+  wordCount?: number;
   title: string;
   checklistKey: string;
   sectionCount: number;

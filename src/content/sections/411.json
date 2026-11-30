@@ -134,6 +134,12 @@
                   "levelType": "roman",
                   "text": "Homo sapiens of Africa",
                   "children": []
+                },
+                {
+                  "level": "v",
+                  "levelType": "roman",
+                  "text": "Homo sapiens of Asia and Australasia",
+                  "children": []
                 }
               ]
             }
@@ -149,7 +155,7 @@
       "targetPath": "F.25.C"
     },
     {
-      "fromPath": "C.2.v",
+      "fromPath": "C.2.d.v",
       "targetSection": "10/36",
       "targetPath": ""
     }

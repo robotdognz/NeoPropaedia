@@ -72,7 +72,7 @@ async function loadAnchoredReadingMap(): Promise<Map<number, CircleNavigatorPart
         progressSubsectionKeys: [...(articleCoverage.get(article.title)?.progressSubsectionKeys || [])],
       }));
 
-      const iotCatalogLookup = new Map((iotCatalog as any).episodes.map((episode: any) => [episode.pid, episode]));
+      const iotCatalogLookup = new Map(iotCatalog.episodes.map((episode) => [episode.pid, episode]));
       const episodeCoverage = new Map<string, {
         sectionCodes: Set<string>;
         progressSubsectionKeys: Set<string>;

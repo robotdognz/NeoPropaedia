@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useReadingSpeedState } from '../../hooks/useReadingSpeedState';
 import { writeChecklistState } from '../../utils/readingChecklist';
 import { writeShelfState } from '../../utils/readingShelf';
-import { type WikipediaAggregateEntry } from '../../utils/readingData';
+import type { WikipediaAggregateEntry } from '../../utils/readingData';
 import { slugify } from '../../utils/helpers';
 import { useReadingChecklistState } from '../../hooks/useReadingChecklistState';
 import { useReadingShelfState } from '../../hooks/useReadingShelfState';

@@ -39,6 +39,7 @@ export interface GroupedReverseReferencePart {
 }
 
 export interface EnrichedVsiMapping {
+  filterScore?: number;
   vsiTitle: string;
   vsiAuthor: string;
   rationaleAI: string;
@@ -53,6 +54,7 @@ export interface EnrichedVsiMapping {
 }
 
 export interface EnrichedWikiArticle {
+  filterScore?: number;
   title: string;
   displayTitle?: string;
   url: string;
@@ -69,6 +71,7 @@ export interface EnrichedWikiArticle {
 }
 
 export interface EnrichedIotEpisode {
+  filterScore?: number;
   pid: string;
   title: string;
   url: string;
@@ -166,8 +169,8 @@ async function buildCaches(): Promise<SectionReadingCaches> {
     iotMappings.map((entry) => [entry.data.sectionCode, entry.data.mappings])
   );
 
-  const wikiCatalogLookup = new Map((wikiCatalog as any).articles.map((article: any) => [article.title, article]));
-  const iotCatalogLookup = new Map((iotCatalog as any).episodes.map((episode: any) => [episode.pid, episode]));
+  const wikiCatalogLookup = new Map(wikiCatalog.articles.map((article) => [article.title, article]));
+  const iotCatalogLookup = new Map(iotCatalog.episodes.map((episode) => [episode.pid, episode]));
 
   return {
     reverseIndex,

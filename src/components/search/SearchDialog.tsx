@@ -1,6 +1,6 @@
 import { h } from 'preact';
-import { useState, useEffect, useRef, useCallback } from 'preact/hooks';
-import type { SearchOutlineEntry } from '../../utils/outlineSearch';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'preact/hooks';
+import type { SearchEntry, SearchOutlineEntry } from '../../utils/outlineSearch';
 
 export interface SearchDialogProps {
   baseUrl: string;
@@ -79,14 +79,11 @@ function pageTypeRank(pageType?: string) {
   return PAGE_TYPE_RANK[pageType ?? ''] ?? 99;
 }
 
-function shouldSurfaceResult(pageType?: string) {
-  return pageType !== 'Oxford VSI' && pageType !== 'Wikipedia' && pageType !== 'Macropaedia';
-}
-
 function resultGroupId(pageType?: string): string {
   if (pageType === 'Section' || pageType === 'Division' || pageType === 'Part') {
     return 'outline';
   }
+  if (['Oxford VSI', 'Wikipedia', 'BBC In Our Time', 'Macropaedia'].includes(pageType ?? '')) return 'reading';
   return 'other';
 }
 
@@ -94,6 +91,8 @@ function resultGroupLabel(groupId: string): string {
   switch (groupId) {
     case 'outline':
       return 'Outline Matches';
+    case 'reading':
+      return 'Reading Matches';
     case 'other':
     default:
       return 'Other Pages';
@@ -249,7 +248,8 @@ function compareSearchResults(left: SearchResult, right: SearchResult) {
   const leftGroup = resultGroupId(left.pageType);
   const rightGroup = resultGroupId(right.pageType);
   if (leftGroup !== rightGroup) {
-    return leftGroup === 'outline' ? -1 : 1;
+    const priority = ['outline', 'reading', 'other'];
+    return priority.indexOf(leftGroup) - priority.indexOf(rightGroup);
   }
 
   const rankDifference = pageTypeRank(left.pageType) - pageTypeRank(right.pageType);
@@ -276,20 +276,19 @@ function canonicalResultKey(url: string, baseUrl: string) {
   }
 }
 
-function findDirectOutlineMatches(query: string, outlineEntries: SearchOutlineEntry[], baseUrl: string) {
-  if (!query.trim()) return [];
-
-  return outlineEntries
-    .map((entry) => ({
-      ...entry,
-      url: buildHighlightedUrl(entry.url, query, baseUrl),
-      score: scoreOutlineEntry(entry, query),
-    }))
-    .filter((entry) => (entry.score ?? 0) >= 250)
-    .sort((left, right) => {
-      return compareSearchResults(left, right);
-    })
-    .slice(0, 12);
+function findDirectMatches(query: string, entries: SearchEntry[], baseUrl: string) {
+  const normalized = normalizeText(query);
+  if (!normalized) return [];
+  const matches: SearchResult[] = [];
+  for (const entry of entries) {
+    const score = 'keywords' in entry
+      ? scoreOutlineEntry(entry, query)
+      : normalizeText(entry.title) === normalized ? 3000 : 0;
+    if (score >= 250) {
+      matches.push({ excerpt: '', ...entry, score, url: buildHighlightedUrl(entry.url, query, baseUrl) });
+    }
+  }
+  return matches.sort(compareSearchResults).slice(0, 12);
 }
 
 function mergeResults(primary: SearchResult[], secondary: SearchResult[], baseUrl: string) {
@@ -327,7 +326,7 @@ function flattenResults(items: PagefindSearchItem[], query: string, baseUrl: str
         pagefindScore: item.pagefindScore,
       }));
 
-    if (subResults.length > 0) {
+    if (subResults.length > 0 && resultGroupId(pageType) !== 'reading') {
       return subResults;
     }
 
@@ -351,43 +350,41 @@ function flattenResults(items: PagefindSearchItem[], query: string, baseUrl: str
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
-  }).filter((item) => shouldSurfaceResult(item.pageType))
+  })
     .map((item) => ({ ...item, score: scoreResult(item, query) }))
     .sort(compareSearchResults);
 }
 
 function groupResults(results: SearchResult[]): SearchResultGroup[] {
-  const grouped = new Map<string, SearchResultGroup>();
+  const grouped = new Map<string, SearchResult[]>();
 
-  results.forEach((result, index) => {
-    const groupId = resultGroupId(result.pageType);
-    if (!grouped.has(groupId)) {
-      grouped.set(groupId, {
-        id: groupId,
-        label: resultGroupLabel(groupId),
-        results: [],
-      });
-    }
+  for (const result of results) {
+    const id = resultGroupId(result.pageType);
+    if (!grouped.has(id)) grouped.set(id, []);
+    grouped.get(id)!.push(result);
+  }
 
-    grouped.get(groupId)!.results.push({ ...result, index });
-  });
-
-  return ['outline', 'other']
-    .map((id) => grouped.get(id))
-    .filter((group): group is SearchResultGroup => Boolean(group) && group.results.length > 0);
+  let index = 0;
+  return Array.from(grouped, ([id, items]) => ({
+    id,
+    label: resultGroupLabel(id),
+    results: items.map(result => ({ ...result, index: index++ })),
+  }));
 }
 
 export default function SearchDialog({ baseUrl, outlineEntriesUrl }: SearchDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [pagefind, setPagefind] = useState<any>(null);
-  const [outlineEntries, setOutlineEntries] = useState<SearchOutlineEntry[]>([]);
+  const [outlineEntries, setOutlineEntries] = useState<SearchEntry[]>([]);
   const groupedResults = groupResults(results);
+  const selectedResult = groupedResults.flatMap((group) => group.results)[selectedIndex];
 
   useEffect(() => {
     if (!isOpen || outlineEntries.length > 0 || !outlineEntriesUrl) return;
@@ -431,8 +428,9 @@ export default function SearchDialog({ baseUrl, outlineEntriesUrl }: SearchDialo
   // Perform search
   useEffect(() => {
     if (!pagefind || !query.trim()) {
-      setResults(findDirectOutlineMatches(query, outlineEntries, baseUrl));
+      setResults(findDirectMatches(query, outlineEntries, baseUrl));
       setSelectedIndex(0);
+      setLoading(false);
       return;
     }
     let cancelled = false;
@@ -447,7 +445,7 @@ export default function SearchDialog({ baseUrl, outlineEntriesUrl }: SearchDialo
           }))
         );
         if (!cancelled) {
-          const directResults = findDirectOutlineMatches(query, outlineEntries, baseUrl);
+          const directResults = findDirectMatches(query, outlineEntries, baseUrl);
           const pagefindResults = flattenResults(items, query, baseUrl);
           setResults(mergeResults(directResults, pagefindResults, baseUrl));
           setSelectedIndex(0);
@@ -455,7 +453,7 @@ export default function SearchDialog({ baseUrl, outlineEntriesUrl }: SearchDialo
         }
       } catch {
         if (!cancelled) {
-          setResults(findDirectOutlineMatches(query, outlineEntries, baseUrl));
+          setResults(findDirectMatches(query, outlineEntries, baseUrl));
           setSelectedIndex(0);
           setLoading(false);
         }
@@ -466,12 +464,16 @@ export default function SearchDialog({ baseUrl, outlineEntriesUrl }: SearchDialo
 
   // Listen for global open event and "/" shortcut
   useEffect(() => {
-    const handler = () => setIsOpen(true);
+    const handler = () => {
+      if (dialogRef.current?.open) return;
+      openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setIsOpen(true);
+    };
     document.addEventListener(OPEN_SEARCH_EVENT, handler);
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === '/' && !isOpen && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
+      if (e.key === '/' && !dialogRef.current?.open && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
         e.preventDefault();
-        setIsOpen(true);
+        handler();
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -479,22 +481,31 @@ export default function SearchDialog({ baseUrl, outlineEntriesUrl }: SearchDialo
       document.removeEventListener(OPEN_SEARCH_EVENT, handler);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [isOpen]);
+  }, []);
 
-  // Focus input when dialog opens; prevent body scroll
-  useEffect(() => {
-    if (isOpen) {
-      requestAnimationFrame(() => inputRef.current?.focus());
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
+  // Open and close the modal in sync with DOM updates.
+  useLayoutEffect(() => {
+    if (!isOpen) {
       setQuery('');
       setResults([]);
+      return;
     }
-    return () => { document.body.style.overflow = ''; };
+    const dialog = dialogRef.current;
+    const overflow = document.body.style.overflow;
+    dialog?.showModal();
+    inputRef.current?.focus();
+    document.body.style.overflow = 'hidden';
+    return () => {
+      dialog?.close();
+      document.body.style.overflow = overflow;
+    };
   }, [isOpen]);
 
-  const close = () => setIsOpen(false);
+  const close = useCallback(() => {
+    dialogRef.current?.close();
+    openerRef.current?.focus();
+    setIsOpen(false);
+  }, []);
 
   // Keyboard navigation
   const onKeyDown = useCallback(
@@ -502,18 +513,32 @@ export default function SearchDialog({ baseUrl, outlineEntriesUrl }: SearchDialo
       if (e.key === 'Escape') {
         e.preventDefault();
         close();
+      } else if (e.key === 'Tab') {
+        const controls = dialogRef.current?.querySelectorAll<HTMLElement>('input, button, a[href]');
+        if (!controls?.length) return;
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      } else if (e.target !== inputRef.current) {
+        return;
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
         setSelectedIndex((i) => Math.min(i + 1, results.length - 1));
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         setSelectedIndex((i) => Math.max(i - 1, 0));
-      } else if (e.key === 'Enter' && results[selectedIndex]) {
+      } else if (e.key === 'Enter' && selectedResult && !loading) {
         e.preventDefault();
-        window.location.href = results[selectedIndex].url;
+        window.location.href = selectedResult.url;
       }
     },
-    [results, selectedIndex]
+    [results.length, selectedResult, loading, close]
   );
 
   useEffect(() => {
@@ -525,17 +550,15 @@ export default function SearchDialog({ baseUrl, outlineEntriesUrl }: SearchDialo
   if (!isOpen) return null;
 
   return (
-    <div
-      class="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] bg-black/40 backdrop-blur-sm"
+    <dialog
+      ref={dialogRef}
+      aria-label="Search the Propaedia"
+      onCancel={(event) => { event.preventDefault(); close(); }}
+      class="fixed inset-0 m-0 h-full max-h-none w-full max-w-none border-0 bg-transparent p-0 pt-[15vh] backdrop:bg-black/40 backdrop:backdrop-blur-sm"
       onClick={(e) => { if (e.target === e.currentTarget) close(); }}
-      role="presentation"
     >
       <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Search the Propaedia"
-        class="w-full max-w-lg mx-4 bg-white rounded-xl shadow-2xl ring-1 ring-gray-200 overflow-hidden"
+        class="w-[calc(100%_-_2rem)] max-w-lg mx-auto bg-white rounded-xl shadow-2xl ring-1 ring-gray-200 overflow-hidden"
       >
         {/* Search input */}
         <div class="flex items-center gap-3 border-b border-gray-200 px-4 py-3">
@@ -545,7 +568,7 @@ export default function SearchDialog({ baseUrl, outlineEntriesUrl }: SearchDialo
           <input
             ref={inputRef}
             type="search"
-            placeholder="Search for a topic, Part, Division, or Section"
+            placeholder="Search topics, outline sections, or reading titles"
             value={query}
             onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
             class="flex-1 bg-transparent text-sm text-gray-900 placeholder-gray-400 outline-none font-sans"
@@ -627,7 +650,7 @@ export default function SearchDialog({ baseUrl, outlineEntriesUrl }: SearchDialo
           {!loading && !query && (
             <div class="px-4 py-8 text-center">
               <p class="text-sm text-gray-500 italic font-serif">
-                Start with a topic, then jump into a Part, Division, or Section.
+                Search the outline or enter a reading title.
               </p>
               <p class="mt-2 text-xs text-gray-400">
                 Try queries like <span class="font-medium">evolution</span>, <span class="font-medium">justice</span>, <span class="font-medium">optics</span>, or <span class="font-medium">ancient Greece</span>.
@@ -646,6 +669,6 @@ export default function SearchDialog({ baseUrl, outlineEntriesUrl }: SearchDialo
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

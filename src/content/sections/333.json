@@ -281,6 +281,12 @@
           "levelType": "numeric",
           "text": "Factors affecting biological periodicities",
           "children": []
+        },
+        {
+          "level": "5",
+          "levelType": "numeric",
+          "text": "The amplification and superimposition of individual rhythms in communities [see 352.C. 1 .b.]",
+          "children": []
         }
       ]
     }
@@ -292,7 +298,7 @@
       "targetPath": "E"
     },
     {
-      "fromPath": "D.2.i.ii",
+      "fromPath": "D.2.c.ii",
       "targetSection": "323",
       "targetPath": ""
     },

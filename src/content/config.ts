@@ -3,7 +3,9 @@ import { glob, file } from 'astro/loaders';
 
 // --- Shared sub-schemas ---
 
-const outlineItemSchema: z.ZodType<OutlineItem> = z.object({
+type OutlineItemInput = Omit<OutlineItem, 'children'> & { children?: OutlineItemInput[] };
+
+const outlineItemSchema: z.ZodType<OutlineItem, z.ZodTypeDef, OutlineItemInput> = z.object({
   level: z.string(),
   levelType: z.enum(['major', 'numeric', 'lowercase', 'roman']),
   text: z.string(),

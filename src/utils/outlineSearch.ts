@@ -9,6 +9,14 @@ export interface SearchOutlineEntry {
   keywords: string[];
 }
 
+export interface SearchReadingEntry {
+  url: string;
+  title: string;
+  pageType: 'Oxford VSI' | 'Wikipedia' | 'BBC In Our Time' | 'Macropaedia';
+}
+
+export type SearchEntry = SearchOutlineEntry | SearchReadingEntry;
+
 const PART_NAMES: Record<number, string> = {
   1: 'One',
   2: 'Two',

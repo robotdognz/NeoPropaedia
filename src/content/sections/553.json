@@ -462,6 +462,12 @@
           "levelType": "numeric",
           "text": "The rendering of judgment in civil cases: assessment of damages, res judicata, collateral estoppel",
           "children": []
+        },
+        {
+          "level": "4",
+          "levelType": "numeric",
+          "text": "Post-trial appeals and other methods of review",
+          "children": []
         }
       ]
     }
@@ -473,7 +479,7 @@
       "targetPath": "A.2"
     },
     {
-      "fromPath": "D.3.i.iv",
+      "fromPath": "D.3.a.iv",
       "targetSection": "533",
       "targetPath": "G.4"
     },

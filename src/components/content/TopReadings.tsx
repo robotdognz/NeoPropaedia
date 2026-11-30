@@ -204,7 +204,7 @@ export default function TopReadings({
 }: TopReadingsProps) {
   const wikiLevel = useWikipediaLevel();
   const shelfState = useReadingShelfState();
-  const sections: TopReadingSection[] = [
+  const sections = ([
     {
       type: 'vsi',
       items: vsi,
@@ -233,7 +233,7 @@ export default function TopReadings({
       whyLabel: 'Why this article?',
       getCheckKey: (item) => macropaediaChecklistKey(item.title),
     },
-  ].filter((section) => section.items.length > 0);
+  ] satisfies TopReadingSection[]).filter((section) => section.items.length > 0);
 
   const availableTypes = sections.map((section) => section.type);
   const availableTypesKey = availableTypes.join('|');

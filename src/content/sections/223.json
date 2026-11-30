@@ -309,7 +309,7 @@
             {
               "level": "c",
               "levelType": "lowercase",
-              "text": "Effects of human activities on global climate; e.g., greenhouse warming induced by high concentrations of carbon dioxide (from the burning of fossil fuels) and other trace gases in the atmosphere [see also 241.B.5.and 737.C.1.J]",
+              "text": "Effects of human activities on global climate; e.g., greenhouse warming induced by high concentrations of carbon dioxide (from the burning of fossil fuels) and other trace gases in the atmosphere [see also 241.B.5.and 737.C.1.]",
               "children": []
             }
           ]
@@ -341,6 +341,12 @@
               "level": "a",
               "levelType": "lowercase",
               "text": "Evidence: e.g., landscape features associated with glaciations; fluctuations of lake and sea levels; pollen stratigraphy; archaeological and historical data",
+              "children": []
+            },
+            {
+              "level": "b",
+              "levelType": "lowercase",
+              "text": "Identified causes of certain forms of climatic variation: variations in the tilt of the Earth’s axis and orbital motion; variations in atmospheric composition; volcanic dust loading of the atmosphere; and changes in the distribution of land and sea due to plate-tectonic activity",
               "children": []
             }
           ]

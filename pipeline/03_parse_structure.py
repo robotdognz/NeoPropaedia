@@ -172,7 +172,11 @@ def parse_structure() -> None:
     parsed_count = 0
     for code, raw_block in section_texts.items():
         # Skip the header line itself (first line is "Section NNN. Title")
-        lines = raw_block.split("\n")
+        # Stop before the reading lists so their markers cannot be joined to
+        # the final outline item and cause it to be stripped downstream.
+        outline_block = re.split(r"^Suggested reading in the ", raw_block,
+                                 maxsplit=1, flags=re.IGNORECASE | re.MULTILINE)[0]
+        lines = outline_block.split("\n")
         # Remove the header line
         body_lines = []
         header_skipped = False

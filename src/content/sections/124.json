@@ -566,13 +566,19 @@
           "levelType": "numeric",
           "text": "Hydrodynamic aspects of transport phenomena",
           "children": []
+        },
+        {
+          "level": "4",
+          "levelType": "numeric",
+          "text": "Transport phenomena in macrosystems",
+          "children": []
         }
       ]
     }
   ],
   "crossReferences": [
     {
-      "fromPath": "A.4.i.iv",
+      "fromPath": "A.4.c.iv",
       "targetSection": "721",
       "targetPath": "B.7"
     },

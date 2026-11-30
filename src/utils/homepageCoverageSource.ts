@@ -1,3 +1,4 @@
+import { loadJsonPayload } from './jsonPayload';
 import { slugify } from './helpers';
 import type { HomepageCoverageSource } from './homepageCoverageTypes';
 import { formatIotEpisodeMeta } from './iotMetadata';
@@ -8,13 +9,6 @@ import type {
   WikipediaLibraryPayload,
 } from './readingLibraryPayloads';
 import type { ReadingType } from './readingPreference';
-
-type HomepageCoverageLibraryPayloadMap = {
-  vsi: VsiLibraryPayload;
-  wikipedia: WikipediaLibraryPayload;
-  iot: IotLibraryPayload;
-  macropaedia: MacropaediaLibraryPayload;
-};
 
 const HOMEPAGE_COVERAGE_META: Record<
   ReadingType,
@@ -46,11 +40,11 @@ function joinBaseUrl(baseUrl: string, path: string): string {
   return `${baseUrl.replace(/\/$/, '')}/${path.replace(/^\//, '')}`;
 }
 
-export function buildHomepageCoverageSourceFromLibraryPayload<T extends ReadingType>(
-  type: T,
-  payload: HomepageCoverageLibraryPayloadMap[T],
+export async function fetchHomepageCoverageSource(
+  type: ReadingType,
   baseUrl: string,
-): HomepageCoverageSource {
+): Promise<HomepageCoverageSource> {
+  const url = joinBaseUrl(baseUrl, `library-data/${type}.json`);
   const meta = HOMEPAGE_COVERAGE_META[type];
 
   switch (type) {
@@ -58,7 +52,7 @@ export function buildHomepageCoverageSourceFromLibraryPayload<T extends ReadingT
       return {
         type,
         ...meta,
-        entries: payload.entries.map((entry) => ({
+        entries: (await loadJsonPayload<VsiLibraryPayload>(url)).entries.map((entry) => ({
           checklistKey: entry.checklistKey,
           title: entry.title,
           href: joinBaseUrl(baseUrl, `vsi/${slugify(entry.title)}`),
@@ -78,7 +72,7 @@ export function buildHomepageCoverageSourceFromLibraryPayload<T extends ReadingT
       return {
         type,
         ...meta,
-        entries: payload.entries.map((entry) => ({
+        entries: (await loadJsonPayload<WikipediaLibraryPayload>(url)).entries.map((entry) => ({
           checklistKey: entry.checklistKey,
           title: entry.displayTitle ?? entry.title,
           href: joinBaseUrl(baseUrl, `wikipedia/${slugify(entry.title)}`),
@@ -95,7 +89,7 @@ export function buildHomepageCoverageSourceFromLibraryPayload<T extends ReadingT
       return {
         type,
         ...meta,
-        entries: payload.entries.map((entry) => ({
+        entries: (await loadJsonPayload<IotLibraryPayload>(url)).entries.map((entry) => ({
           checklistKey: entry.checklistKey,
           title: entry.title,
           href: joinBaseUrl(baseUrl, `iot/${entry.pid}`),
@@ -112,7 +106,7 @@ export function buildHomepageCoverageSourceFromLibraryPayload<T extends ReadingT
       return {
         type,
         ...meta,
-        entries: payload.entries.map((entry) => ({
+        entries: (await loadJsonPayload<MacropaediaLibraryPayload>(url)).entries.map((entry) => ({
           checklistKey: entry.checklistKey,
           title: entry.title,
           href: joinBaseUrl(baseUrl, `macropaedia/${slugify(entry.title)}`),
@@ -121,21 +115,4 @@ export function buildHomepageCoverageSourceFromLibraryPayload<T extends ReadingT
         })),
       };
   }
-}
-
-export async function fetchHomepageCoverageSource(
-  type: ReadingType,
-  baseUrl: string,
-  signal?: AbortSignal,
-): Promise<HomepageCoverageSource> {
-  const response = await fetch(joinBaseUrl(baseUrl, `library-data/${type}.json`), {
-    signal,
-    cache: 'no-store',
-  });
-  if (!response.ok) {
-    throw new Error(`Unable to load coverage source for ${type}.`);
-  }
-
-  const payload = await response.json() as HomepageCoverageLibraryPayloadMap[typeof type];
-  return buildHomepageCoverageSourceFromLibraryPayload(type, payload, baseUrl);
 }

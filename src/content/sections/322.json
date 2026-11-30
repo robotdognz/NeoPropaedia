@@ -6,7 +6,7 @@
     {
       "level": "A",
       "levelType": "major",
-      "text": "Photosynthesis: the initiation of energy conversion in the biosphere [see also 335.B.j]",
+      "text": "Photosynthesis: the initiation of energy conversion in the biosphere [see also 335.B.]",
       "children": [
         {
           "level": "1",
@@ -82,6 +82,12 @@
           "children": []
         }
       ]
+    },
+    {
+      "level": "C",
+      "levelType": "major",
+      "text": "The nitrogen cycle: nitrogen fixation, nitrification and denitrification",
+      "children": []
     }
   ],
   "crossReferences": [
